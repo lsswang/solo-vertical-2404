@@ -373,6 +373,15 @@ class ScoringRoom:
             orders = [o for o in orders if o.market_version_id == market_version_id]
         return query_routes(market, orders, limit=limit)
 
+    def lending_desk(self, **kwargs: Any):
+        """返回与本记分室共用同一离线根目录的教案审批台/借阅端门面。
+
+        延迟导入以避免 ``lending`` 与 ``room`` 之间的循环导入。
+        """
+        from .lending import LendingDesk
+
+        return LendingDesk(self.root, scoring=self, **kwargs)
+
 
 def Decimal_tolerance():
     from decimal import Decimal

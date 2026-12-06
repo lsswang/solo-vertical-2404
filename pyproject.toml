@@ -11,6 +11,8 @@ dependencies = []
 
 [project.scripts]
 score-room = "scoring_room.cli:main"
+library-room = "scoring_room.lending_cli:main"
+lending-desk = "scoring_room.lending_cli:main"
 
 [tool.setuptools.packages.find]
-include = ["scoring_room*"]
+include = ["scoring_room*", "library_room*", "lending_room*"]

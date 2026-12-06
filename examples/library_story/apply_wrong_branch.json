@@ -1,0 +1,8 @@
+{
+  "borrower_id": "B-YI",
+  "branch_id": "BR-NORTH",
+  "course_id": "COURSE-WEEKEND-LAB",
+  "material_version_id": "LP-CROSS-PAIR@v1",
+  "class_date": "2026-12-12",
+  "note": "越界交易二：同一风险档（最坏 3，北馆容量 10 足够）换成没获准周末实操课的北港分馆；正常入口必须拒退"
+}

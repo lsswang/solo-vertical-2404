@@ -1,0 +1,16 @@
+{
+  "material_id": "LP-CROSS-ALL",
+  "version": "v1",
+  "title": "三笔跨棒权重综合教案",
+  "course_id": "COURSE-WEEKEND-LAB",
+  "review_id": "rev_<替换为 review run 输出的 review_id>",
+  "content": {
+    "objectives": ["识别三笔跨棒申报在同一完整路线上的整组最坏损失 4.25"],
+    "outline": [
+      {"section": "1. 行情版本与断档声明", "minutes": 10},
+      {"section": "2. 同棒共享先后约束", "minutes": 20},
+      {"section": "3. 权重 2/3/5 的整组平方误差", "minutes": 25},
+      {"section": "4. 预算 5 签 / 预算 4 退的门槛复查", "minutes": 15}
+    ]
+  }
+}

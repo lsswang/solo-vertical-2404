@@ -1,0 +1,10 @@
+{
+  "borrower_id": "B-YI",
+  "branch_id": "BR-CENTRAL",
+  "course_id": "COURSE-PROB-101",
+  "material_version_id": "LP-ONE-BAR@v1",
+  "class_date": "2026-12-20",
+  "risk_tier": "R5",
+  "worst_loss": "999",
+  "note": "越界交易一：固定借阅人试图把生产端权威 R1 风险档改成 R5；正常入口必须拒退"
+}

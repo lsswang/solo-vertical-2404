@@ -1,0 +1,11 @@
+{
+  "reservation_id": "RSV-YI-NEXT",
+  "kind": "next_right",
+  "borrower_id": "B-YI",
+  "branch_id": "BR-CENTRAL",
+  "course_id": "COURSE-PROB-101",
+  "material_version_id": "LP-WEIGHTS@v1",
+  "class_date": "2026-12-19",
+  "hold_until": "2026-12-20",
+  "note": "路线 A：给符合容量条件的 R2 风险档，先保下一次借料权"
+}

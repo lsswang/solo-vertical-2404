@@ -1,0 +1,11 @@
+{
+  "reservation_id": "RSV-JIA-HOLD",
+  "kind": "hold",
+  "borrower_id": "B-JIA",
+  "branch_id": "BR-CENTRAL",
+  "course_id": "COURSE-PROB-101",
+  "material_version_id": "LP-ONE-BAR@v1",
+  "class_date": "2026-12-10",
+  "hold_until": "2026-12-11",
+  "note": "一份材料已经给甲留到本周"
+}

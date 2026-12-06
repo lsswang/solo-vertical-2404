@@ -40,11 +40,20 @@
 # 题目三个关键情形 + 三笔跨棒、不同权重申报 + 断档/截止未定件
 python3 scripts/run_acceptance.py
 
-# 单元测试
+# 教案审批台/分馆借阅端：甲留料、乙周末课、两笔越界交易、延期/退料/失约、借用范围
+python3 scripts/run_lending_acceptance.py
+
+# D1_REOPEN：预算 0.99999999999999999 首次判退，落盘后按当时门槛复查仍判退
+python3 known_issues/rounding.py
+
+# 单元测试（含精度重开回归与借阅台账回归，共 21 例）
 python3 -m unittest discover -s tests -v
 
 # 编译检查
-python3 -m compileall -q scoring_room scripts tests
+python3 -m compileall -q scoring_room library_room scripts tests
+
+# 一键全量
+make all
 ```
 
 验收脚本会断言：
@@ -216,7 +225,7 @@ print(room.verify_review(record["review_id"])["ok"])
 
 ```text
 scoring_room/
-  canonical.py      # Decimal 精确数值、JSON/哈希工具
+  canonical.py      # Decimal 精确数值、JSON/哈希工具（落盘精确字面量、读回 Decimal）
   errors.py
   model.py          # 行情、申报、批次、命中证据数据模型
   market.py         # 原始行情解析、校验、断档识别、版本哈希
@@ -225,8 +234,177 @@ scoring_room/
   index.py          # 行情版本可复用路线索引
   engine.py         # 共享棒整组最坏值、穷举核对、路线查询
   room.py           # 离线存储、申报/索引/成绩/核对门面
-  cli.py            # 命令行入口
-examples/           # 题目基准、前棒变体、三笔跨棒权重申报
-tests/              # unittest 回归测试
-scripts/run_acceptance.py
+  lending.py       # 教案审批台/借阅端：风险档、申请入口、预约、借阅单、回执、生命周期、借用范围
+  lending_cli.py   # loan/branch/borrower/course/plan/reservation/scope 命令
+  library.py        # 借阅门面的 library 命名再导出（LibraryRoom 等别名）
+  cli.py            # 命令行入口（记分室 + 借阅台子命令）
+library_room/        # 独立包名入口：python -m library_room ...（同一套实现）
+examples/           # 题目基准、前棒变体、三笔跨棒权重申报、library_story/ 借阅剧情夹具
+tests/              # unittest 回归测试（记分 + D1 精度重开 + 借阅台账）
+scripts/run_acceptance.py          # 记分室题目验收
+scripts/run_lending_acceptance.py  # 借阅端甲/乙剧情与全部闸门验收
+known_issues/rounding.py           # D1_REOPEN 随附预算重开例
 ```
+
+## 9. 两个账面精度与 D1_REOPEN 重开契约
+
+“校内纸面下注”（记分室）与“模拟授课”（借阅台账）是两本账，但都必须使用同一套
+**精确 Decimal 账面**：
+
+- 落盘 JSON 时，`canonical.write_json` 通过 `json_dumps_exact` 把 `Decimal` 写成
+  完整精度的裸数字字面量（不经过 `float`）；读回时 `read_json` 用
+  `parse_float=Decimal`，`0.99999999999999999` 这样的门槛不会被 double 抹成
+  `1.0`。整数键位/计数仍是 `int`，统一经 `D()` 归一为 Decimal 比较。
+- CLI 标准输出（`--json` 的展示路径）仍可用 `json_safe` 宽松转 float，因为
+  既有契约只要求数值相等；**持久化与复查路径不允许浮点漂移**。
+- `known_issues/rounding.py` 复现的缺陷正是：预算
+  `0.99999999999999999 < 1` 时首次 `review run` 正确判退（`signed=false`），
+  旧实现落盘后预算变 float `1.0`，`review verify` 重算翻成可签。修复后该脚本
+  退出码为 0，`review verify` 的 `decision/status/worst_loss` 检查全部为 ok，
+  即**原评审可以按照当时的门槛复查**。回归见
+  `tests/test_precision_reopen.py`。
+- 借阅端的分馆容量、风险档最坏损失、回执快照同样走这套编解码；
+  `tests/test_lending_room.py::test_extreme_capacity_precision_stable_after_reopen`
+  证明容量 `0.99999999999999999` 对最坏损失 `1` 的拒退在重开台账后保持不变。
+
+旧起点快照保存在独立 git 工作树 `/tmp/vertical-2404-old-start`（分支
+`old-start-2404`，提交 `df9bd3f`），其中仍可复现修复前的 D1 失败。
+
+## 10. 教案审批台与分馆借阅端
+
+### 10.1 领域映射
+
+| 剧情词 | 系统对象 | 来源/规则 |
+| --- | --- | --- |
+| 教案（哪一版可借） | `Material` / `MaterialVersion`（`material_id@version`） | 生产端发表，正文随回执实交 |
+| 精确风险档 | `RiskProfile`（`rp_…`） | 只从**实际完成并落盘的评分批次** `review_id` 建立 |
+| 同棒共用条件下的最坏损失 | `profile.worst_loss`（Decimal）+ `shared_route.route_id/bits` | 直接取评分引擎的共享路线整组上界，不拼接个体最坏值 |
+| 当时的门槛 | `profile.budget_at_review` | 原样保留批次预算，供按当时门槛复查 |
+| 分馆 | `Branch`（`branch_id`） | `approved_courses`（获准课程/课堂用途）、`risk_capacity`（仅有的一项课堂风险容量，Decimal）、`classroom_slots`（同日课堂位，默认 1） |
+| 借阅人 | `Borrower`（`borrower_id`） | 固定身份登记；风险档由服务端权威给出，申请单不得改写 |
+| 正常申请入口 | `LendingDesk.apply_application(payload)` / `loan apply` | 所有受理与业务拒退都返回结构化结果并落 `applications/` |
+| 借阅单 / 回执 | `Loan`（`loan_…`）/ `Receipt`（`rcpt_…`，含 `claim_token` 与教案正文） | 受理即实交可领取教案与回执 |
+| 留料 / 保下一次借料权 | `Reservation`（`hold` / `next_right`） | 资格核验通过才建预约；转换时再核准当期场景与容量位 |
+| 延期 / 退料 / 失约 | `extend_loan` / `return_loan` / `declare_default`（`sweep_defaults`） | 事件入 `events/` 并写入借阅单 history；退料出退料回执 |
+| 已发表借用范围 | `published_scope()` / `loan scope` / `published_manifest()` | 发表版本、风险档、各分馆容量/课程可借性、在借与预约足迹 |
+
+借阅台账与记分室**共用同一个 `--store` 根目录**：成绩在 `<store>/reviews`，
+借阅台账在 `<store>/lending/{branches,borrowers,courses,materials,profiles,
+reservations,applications,loans,receipts,events,scope}`。
+
+### 10.2 正常申请入口的九道核验（结果里逐项可见）
+
+`apply_application` 不把业务违规变成异常，而是返回
+`{accepted, decision, status, reason, checks, loan?, receipt?, delivery?}`，
+并把申请与结果持久化到 `applications/app_*.json`：
+
+1. `borrower_registered` — 固定借阅人已登记；
+2. `branch_registered` — 分馆已登记；
+3. `course_approved` — 申请的课堂用途 `course_id` 在分馆 `approved_courses` 内
+   （**同一风险档换到没获准该课程的分馆 → `course_not_approved_for_branch`**）；
+4. `material_published` — 教案版本已发表、在借用范围内；
+5. `risk_profile_bound` — 版本绑定了已完成评分批次的风险档；
+6. `risk_tier_unaltered` — 申请单自带的 `risk_tier/risk_profile_id/worst_loss`
+   必须与生产端权威档完全一致（**固定借阅人改掉风险档 →
+   `risk_tier_mismatch`**）；
+7. `scenario_reverified` — `reverify=true`（或台账默认开启）时调用
+   `ScoringRoom.verify_review` 重算原批次，并比对风险档所引最坏损失；
+8. `risk_capacity_fit` — 精确判定 `profile.worst_loss <= branch.risk_capacity`，
+   边界相等可借（与记分预算规则一致），超出 → `risk_capacity_exceeded`；
+9. `classroom_slot_available` — 同一分馆同一办课日/用课窗口的在借单不超过
+   `classroom_slots`（默认仅一项课堂风险容量），冲突 →
+   `classroom_capacity_occupied`，可改走预约保下一次借料权或改期。
+
+两笔越界交易（改档、换未授权分馆）在
+`scripts/run_lending_acceptance.py` 与 `tests/test_lending_room.py` 中都通过
+**同一个 `loan apply` / `apply_application` 入口**断言其结构化拒退结果，且不
+产生借阅单。
+
+### 10.3 甲与乙的当期剧情（两种策略都能办成正常单）
+
+随仓夹具在 `examples/library_story/`（`branches.json`、`borrowers.json`、
+`courses.json`、`reservation_jia_hold.json`、`reservation_yi_next.json`、
+`apply_yi_weekend.json`、`apply_tamper_tier.json`、
+`apply_wrong_branch.json`）。完整可复现剧情见
+`scripts/run_lending_acceptance.py`（固定 `as_of=2026-12-06`）：
+
+1. 先用记分室跑 `examples/one_bar`、`prior_bar`、`cross_bar_three` 的批次，
+   得到最坏损失 `1 / 2 / 3 / 4.25 / 1.25` 的已完成成绩；
+2. `plan publish` 从这些 `review_id` 发表 `LP-ONE-BAR@v1`（R1, 1）、
+   `LP-PRIOR@v1`（R2, 2, R-10）、`LP-CROSS-PAIR@v1`（R3, 3）、
+   `LP-CROSS-ALL@v1`（R4, 4.25）、`LP-WEIGHTS@v1`（R2, 1.25）等版本；
+3. **甲**：`reservation create reservation_jia_hold.json`（`hold`，留到
+   2026-12-11，办课 12-10）→ `reservation convert RSV-JIA-HOLD` 经正常入口
+   转成当期正常单，拿到 `loan_*` 与含教案正文、`claim_token` 的 `rcpt_*` 回执，
+   `loan claim <loan_id> --token <token>` 实交教案；
+4. **乙（路线 B：接件前重新核准）**：`loan apply apply_yi_weekend.json`
+   （`reverify=true`，办课 2026-12-12 周末）→ 场景复查 ok、`4.25 <= 5`、与甲
+   的 12-10 课堂位不重叠 → 受理出回执；
+5. **乙（路线 A：先保下一次借料权）**：`reservation create
+   reservation_yi_next.json`（`next_right`，用符合容量的 R2 档）→
+   `reservation convert RSV-YI-NEXT` → 当期正常单；
+6. 生命周期：`loan extend <id> --days 3 --reason ...`（延期）、
+   `loan return <id> --note ...`（退料，出退料回执并释放课堂位）、
+   `loan due --as-of ...`（到期数/逾期清单）、过期单由
+   `loan sweep-defaults --as-of ...` 登记失约（或 `loan default <id>`）。
+
+### 10.4 查询已发表的借用范围
+
+```bash
+# 全量范围：版本/风险档/档表/分馆容量与授权/在借与预约
+python3 -m scoring_room scope --store /tmp/score-room
+
+# 只看某分馆当前能正式借出哪些版本（精确容量 + 课程过滤）
+python3 -m scoring_room scope --branch BR-CENTRAL --store /tmp/score-room --json
+
+# Python API
+from scoring_room.lending import LendingDesk   # 或 scoring_room.library.LibraryRoom
+desk = LendingDesk("/tmp/score-room")
+desk.published_scope(branch_id="BR-SOUTH")     # 南屿馆（容量 2）只含 worst<=2 的版本
+desk.lendable_versions("BR-SOUTH")
+desk.lendable_branches("LP-CROSS-ALL@v1")      # 容量与课程双满足的分馆
+desk.published_manifest()                      # scope/published.json 发表清单
+```
+
+`published_scope` 对每个版本同时给出 `capacity_fit_branches`（只过风险容量）、
+`course_approved_branches`（只过课程授权）与 `cross_lendable_branches`
+（两者交集，即“仍可合法跨馆借出”的分馆）——这正是审批台回答“能把什么材料
+正式借给哪个分馆”的依据。
+
+### 10.5 借阅端 Python API 速览
+
+```python
+from scoring_room.lending import LendingDesk
+
+desk = LendingDesk("/tmp/score-room")   # 与 ScoringRoom 共用 store
+desk.add_course({"course_id": "C1", "title": "概率入门"})
+desk.add_branch({"branch_id": "B1", "approved_courses": ["C1"],
+                 "risk_capacity": "5", "classroom_slots": 1})
+desk.add_borrower({"borrower_id": "JIA", "name": "甲"})
+
+pub = desk.publish_material_version({
+    "material_id": "LP-1", "version": "v1", "title": "教案",
+    "course_id": "C1", "review_id": "rev_xxxxxxxxxxxx",
+    "content": {"outline": [...]},
+})
+
+app = desk.apply_application({
+    "borrower_id": "JIA", "branch_id": "B1", "course_id": "C1",
+    "material_version_id": "LP-1@v1", "class_date": "2026-12-10",
+    "reverify": True,
+}, as_of="2026-12-06")
+assert app["accepted"] and app["loan"] and app["receipt"]
+
+desk.create_reservation({... "kind": "hold" | "next_right" ...}, as_of=...)
+desk.convert_reservation("RSV-...", {"due_date": "2026-12-11"}, as_of=...)
+desk.extend_loan(loan_id, extra_days=3, reason="续用")
+desk.return_loan(loan_id, note="归还")
+desk.sweep_defaults(as_of="2026-12-06")
+desk.due_overview(as_of="2026-12-06")
+```
+
+门面别名 `LibraryRoom / LibraryDesk / LoanDesk / ApprovalDesk /
+LessonPlanDesk / BorrowingDesk` 均指向 `LendingDesk`；另有独立包
+`library_room`（`python -m library_room ...`）与模块 `scoring_room.library`
+再导出同一 API。所有命令都支持 `--store DIR`（默认 `./scoring_room_data`），
+JSON 输出使用精确 Decimal 字面量。

@@ -9,6 +9,7 @@ from typing import Any, Optional, Sequence
 
 from .canonical import json_safe, read_json
 from .errors import ScoringRoomError
+from .lending_cli import LENDING_TOP_COMMANDS, add_lending_parsers, dispatch_lending
 from .room import ScoringRoom
 
 
@@ -92,6 +93,20 @@ def build_parser() -> argparse.ArgumentParser:
     routes.add_argument("--order", action="append", help="可重复；只查这些单号")
     routes.add_argument("--limit", type=int, default=100)
     routes.add_argument("--json", action="store_true")
+
+    # 教案审批台 / 分馆借阅端（生产端风险档 + 借阅端申请/预约/生命周期/借用范围）。
+    add_lending_parsers(sub, common)
+
+    # 同一套借阅台命令也挂在 `lending`（别名 library/desk）命名空间下，
+    # 便于 `python -m scoring_room lending loan apply ...` 这类入口调用。
+    lending_root = sub.add_parser(
+        "lending",
+        aliases=["library", "desk"],
+        parents=[common],
+        help="教案审批台/分馆借阅端（其下子命令与顶层 loan/branch/plan/scope 等相同）",
+    )
+    lending_root_sub = lending_root.add_subparsers(dest="lending_command", required=True)
+    add_lending_parsers(lending_root_sub, common)
 
     return parser
 
@@ -190,6 +205,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     room = ScoringRoom(args.store)
 
     try:
+        if args.command in LENDING_TOP_COMMANDS or args.command in {"lending", "library", "desk"}:
+            # `scoring_room lending|library|desk <group> ...` 嵌套命名空间归一化。
+            if args.command in {"lending", "library", "desk"}:
+                args.command = args.lending_command
+            return dispatch_lending(args)
+
         if args.command == "market":
             if args.market_command == "add":
                 payload = _load_file(args.file)

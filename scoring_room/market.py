@@ -24,6 +24,8 @@ def _number(obj: dict[str, Any], keys: tuple[str, ...], *, required: bool = True
 def parse_timestamp(value: Any) -> Optional[float]:
     if value is None:
         return None
+    if isinstance(value, Decimal) and not isinstance(value, bool):
+        return float(value)
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return float(value)
     text = str(value).strip()

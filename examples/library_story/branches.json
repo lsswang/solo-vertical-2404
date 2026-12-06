@@ -1,0 +1,33 @@
+[
+  {
+    "branch_id": "BR-CENTRAL",
+    "name": "中心分馆（教案审批台直属）",
+    "approved_courses": ["COURSE-PROB-101", "COURSE-WEEKEND-LAB"],
+    "risk_capacity": "5",
+    "classroom_slots": 1,
+    "note": "仅有的一项课堂风险容量：可承载精确最坏损失 <= 5"
+  },
+  {
+    "branch_id": "BR-NORTH",
+    "name": "北港分馆",
+    "approved_courses": ["COURSE-PROB-101"],
+    "risk_capacity": "10",
+    "classroom_slots": 1,
+    "note": "风险容量充裕，但未获准举办周末实操课"
+  },
+  {
+    "branch_id": "BR-SOUTH",
+    "name": "南屿分馆",
+    "approved_courses": ["COURSE-PROB-101", "COURSE-WEEKEND-LAB"],
+    "risk_capacity": "2",
+    "classroom_slots": 1
+  },
+  {
+    "branch_id": "BR-PRECISION",
+    "name": "精度分馆",
+    "approved_courses": ["COURSE-PROB-101"],
+    "risk_capacity": "0.99999999999999999",
+    "classroom_slots": 1,
+    "note": "与 D1 重开例同一精度量级：1 > 0.99999999999999999 必须拒"
+  }
+]
