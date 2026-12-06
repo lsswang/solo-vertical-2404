@@ -1,0 +1,7 @@
+{
+  "batch_id": "meeting-list-1-all-budget-5",
+  "market_version_id": "mv-three-crossbar",
+  "budget": 5,
+  "note": "第一次名单：三笔全入围，使用原申报权重 2/3/5；最坏4.25，可签",
+  "selections": ["ACC-001", "ACC-002", "ACC-003"]
+}

@@ -1,0 +1,7 @@
+{
+  "batch_id": "meeting-list-3-all-tight-budget-4",
+  "market_version_id": "mv-three-crossbar",
+  "budget": 4,
+  "note": "第三次名单：恢复三笔全名单，预算降到4；最坏4.25，应退",
+  "selections": ["ACC-001", "ACC-002", "ACC-003"]
+}

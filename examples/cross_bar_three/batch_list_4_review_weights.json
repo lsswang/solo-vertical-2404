@@ -1,0 +1,11 @@
+{
+  "batch_id": "meeting-list-4-review-weights-budget-1.25",
+  "market_version_id": "mv-three-crossbar",
+  "budget": 1.25,
+  "note": "复评席改用本批权重各1；b1 组最坏1，b3 的 p=.5 项最坏0.25，合计1.25，边界可签",
+  "selections": [
+    {"order_id": "ACC-001", "weight": 1},
+    {"order_id": "ACC-002", "weight": 1},
+    {"order_id": "ACC-003", "weight": 1}
+  ]
+}

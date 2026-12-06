@@ -1,0 +1,22 @@
+[
+  {
+    "order_id": "PV-SECOND-PRIOR-UP",
+    "market_version_id": "mv-prior-and-current",
+    "start_bar_id": "b1-prior",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 0,
+    "weight": 1,
+    "note": "第二单：预报先下；最坏共同走法中在前一根 OHLC 先触上，损失1"
+  },
+  {
+    "order_id": "PV-FIRST-CURRENT-UP",
+    "market_version_id": "mv-prior-and-current",
+    "start_bar_id": "b2-current",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 1,
+    "weight": 1,
+    "note": "第一单：在当前棒开棒前申报，预报先上；当前棒 OLHC 可先下，损失1"
+  }
+]

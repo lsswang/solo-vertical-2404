@@ -1,0 +1,32 @@
+[
+  {
+    "order_id": "ACC-001",
+    "market_version_id": "mv-three-crossbar",
+    "start_bar_id": "b1",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 1,
+    "weight": 2,
+    "note": "三笔新申报之一：b1 与 ACC-002 共享先后；重权重2"
+  },
+  {
+    "order_id": "ACC-002",
+    "market_version_id": "mv-three-crossbar",
+    "start_bar_id": "b1",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 0,
+    "weight": 3,
+    "note": "三笔新申报之二：b1 与 ACC-001 共享先后；重权重3"
+  },
+  {
+    "order_id": "ACC-003",
+    "market_version_id": "mv-three-crossbar",
+    "start_bar_id": "b2-inside",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 0.5,
+    "weight": 5,
+    "note": "三笔新申报之三：b2 未触界，跨棒续查至 b3；重权重5"
+  }
+]

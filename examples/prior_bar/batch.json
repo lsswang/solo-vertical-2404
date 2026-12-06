@@ -1,0 +1,7 @@
+{
+  "batch_id": "prior-second-up-current-first-down-worst-2",
+  "market_version_id": "mv-prior-and-current",
+  "budget": 1,
+  "note": "同一完整两棒路线可取 b1=OHLC（第二单先上）且 b2=OLHC（第一单先下），整组最坏2，预算1应退",
+  "selections": ["PV-SECOND-PRIOR-UP", "PV-FIRST-CURRENT-UP"]
+}

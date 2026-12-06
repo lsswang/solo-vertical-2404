@@ -1,0 +1,22 @@
+[
+  {
+    "order_id": "OB-UP-1",
+    "market_version_id": "mv-one-bar-oh",
+    "start_bar_id": "b1",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 1,
+    "weight": 1,
+    "note": "预报先碰上界，概率1"
+  },
+  {
+    "order_id": "OB-DOWN-0",
+    "market_version_id": "mv-one-bar-oh",
+    "start_bar_id": "b1",
+    "upper": 11,
+    "lower": 9,
+    "prob_up": 0,
+    "weight": 1,
+    "note": "预报先碰下界，概率0"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "version_id": "mv-prior-and-current",
+  "interval_seconds": 60,
+  "note": "第二单从前一根开始并可在前一根先触上；第一单在当前棒仍两向皆可",
+  "bars": [
+    {
+      "bar_id": "b1-prior",
+      "timestamp": "2026-12-02T09:30:00+08:00",
+      "open": 10,
+      "high": 12,
+      "low": 8,
+      "close": 10
+    },
+    {
+      "bar_id": "b2-current",
+      "timestamp": "2026-12-02T09:31:00+08:00",
+      "open": 10,
+      "high": 12,
+      "low": 8,
+      "close": 10
+    }
+  ]
+}

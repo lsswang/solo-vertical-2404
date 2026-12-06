@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.tmp
+.pytest_cache/
+.scoring_room/
+scoring_room_data/
+room_data/
+/tmp/

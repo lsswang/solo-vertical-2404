@@ -1,0 +1,31 @@
+{
+  "version_id": "mv-three-crossbar",
+  "interval_seconds": 60,
+  "note": "验收用三笔跨棒申报的同一行情版本；b2 在界内，ACC-003 从 b2 续查到 b3",
+  "bars": [
+    {
+      "bar_id": "b1",
+      "timestamp": "2026-12-02T10:00:00+08:00",
+      "open": 10,
+      "high": 12,
+      "low": 8,
+      "close": 10
+    },
+    {
+      "bar_id": "b2-inside",
+      "timestamp": "2026-12-02T10:01:00+08:00",
+      "open": 10,
+      "high": 10.8,
+      "low": 9.2,
+      "close": 10
+    },
+    {
+      "bar_id": "b3-decision",
+      "timestamp": "2026-12-02T10:02:00+08:00",
+      "open": 10,
+      "high": 12,
+      "low": 9,
+      "close": 10
+    }
+  ]
+}

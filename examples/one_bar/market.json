@@ -1,0 +1,15 @@
+{
+  "version_id": "mv-one-bar-oh",
+  "interval_seconds": 60,
+  "note": "题目基准棒：开收10，高12，低8",
+  "bars": [
+    {
+      "bar_id": "b1",
+      "timestamp": "2026-12-02T09:30:00+08:00",
+      "open": 10,
+      "high": 12,
+      "low": 8,
+      "close": 10
+    }
+  ]
+}

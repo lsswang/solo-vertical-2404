@@ -1,0 +1,7 @@
+{
+  "batch_id": "meeting-list-2-b1-pair-budget-3",
+  "market_version_id": "mv-three-crossbar",
+  "budget": 3,
+  "note": "第二次名单：只保留 b1 共享棒上的 ACC-001/ACC-002；最坏3，预算等于3，可签",
+  "selections": ["ACC-001", "ACC-002"]
+}

@@ -1,0 +1,7 @@
+{
+  "batch_id": "one-bar-budget-half",
+  "market_version_id": "mv-one-bar-oh",
+  "budget": 0.5,
+  "note": "回到同棒，仅把预算降为半；最坏1 > 0.5，应退",
+  "selections": ["OB-UP-1", "OB-DOWN-0"]
+}

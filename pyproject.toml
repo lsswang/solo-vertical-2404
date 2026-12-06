@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "obstacle-scoring-room"
+version = "1.0.0"
+description = "Offline shared-bar obstacle prediction scoring room"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+score-room = "scoring_room.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["scoring_room*"]

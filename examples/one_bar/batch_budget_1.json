@@ -1,0 +1,7 @@
+{
+  "batch_id": "one-bar-budget-1",
+  "market_version_id": "mv-one-bar-oh",
+  "budget": 1,
+  "note": "题目基准：同棒两份反向预报，预算1，最坏损失1，可签",
+  "selections": ["OB-UP-1", "OB-DOWN-0"]
+}
